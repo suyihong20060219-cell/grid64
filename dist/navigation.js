@@ -7,6 +7,14 @@
   const bar = document.querySelector(".top");
   const tabs = [...bar.querySelectorAll("nav a")];
   const filter = document.getElementById("filter-trigger");
+  const archiveNext = archive.querySelector('.archive-next a');
+
+  if (archiveNext && "IntersectionObserver" in window) {
+    const archiveNextObserver = new IntersectionObserver(([entry]) => {
+      archiveNext.classList.toggle("is-in-view", entry.intersectionRatio >= 0.6);
+    }, {threshold:0.6});
+    archiveNextObserver.observe(archiveNext);
+  }
 
   let activeDestination;
 

@@ -355,7 +355,18 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
 #archive .section-head{margin-bottom:clamp(18px,2.5vw,32px)}
 #archive-browser{scroll-margin-top:12px}
 .archive-next{display:flex;justify-content:flex-end;margin-top:clamp(24px,4vw,56px);padding-top:clamp(16px,2.5vw,32px);border-top:1px solid #a9aba3}
-.archive-next .primary{margin-top:0}
+.archive-next .primary{position:relative;margin-top:0}
+@media(prefers-reduced-motion:no-preference){
+  .archive-next .is-in-view::after{
+    content:"";position:absolute;inset:-2px;border:2px solid #087ea7;pointer-events:none;
+    animation:archive-next-pulse 1.45s ease-out .15s 2 both
+  }
+  @keyframes archive-next-pulse{
+    0%{opacity:0;transform:scale(1)}
+    18%{opacity:1}
+    82%,100%{opacity:0;transform:scale(1.09,1.27)}
+  }
+}
 #more{min-height:calc(100vh - var(--top-height))}
 .more-intro{padding-block:clamp(32px,5vw,70px) clamp(20px,3vw,40px)}
 .more-intro h1{font-size:clamp(58px,10vw,144px);line-height:.95;letter-spacing:-.055em;margin-bottom:clamp(20px,4vw,44px)}
