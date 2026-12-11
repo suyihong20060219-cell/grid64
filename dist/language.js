@@ -111,3 +111,13 @@ Object.assign(ZH, {
   "I filmed this at the Chinese Grand Prix in Shanghai in March 2025, my first race in person. As a Ferrari fan, I was gutted when both cars were disqualified after the race for technical breaches. I still love remembering what it felt like to be in the stands that day.": "这段视频是我在 2025 年 3 月的上海中国大奖赛上拍的，那是我第一次到现场看 F1。作为法拉利车迷，赛后得知两辆车都因技术违规被取消成绩，当然很遗憾。现在想起那天坐在看台上的感觉，我还是很开心。",
   "I hope to see a race in Japan before I finish my fourth year, and another in the UK if I go there for further study. The stories behind particular drivers and cars have drawn me into other series, too. Some of those stories are now on my shelf.": "我想在大四结束前去日本看一场比赛，以后去英国深造时，也想再到现场看一场。我常被某位车手或某辆赛车背后的故事吸引，也因此开始追其他赛事。其中一些故事，现在就摆在我的展柜里。"
 });
+
+Object.assign(ZH, {
+  Home: "首页",
+  Archive: "收藏索引",
+  More: "更多",
+  "In this section": "本页目录",
+  Trackside: "赛道现场",
+  "At the workbench": "制作手记",
+  "Side by side": "并排比较"
+});

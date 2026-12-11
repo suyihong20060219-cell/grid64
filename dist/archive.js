@@ -343,14 +343,20 @@ $("reset-filters").addEventListener("click", () => {
   focusArchiveFilters();
 });
 $("remove-related").addEventListener("click", () => {clearTag(); update(); focusArchiveFilters();});
-$("crosslink").addEventListener("click", () => {
+$("crosslink").addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
   clearTag();
   clearSelections();
   selected.series.add("Super GT");
   selected.spec.add("GT3");
   setFilterPanel(false);
   update();
-  focusArchiveFilters();
+  if (location.hash === "#archive-browser") focusArchiveFilters();
+  else {
+    window.addEventListener("hashchange", focusArchiveFilters, {once:true});
+    location.hash = "archive-browser";
+  }
 });
 function refreshFilters() {
   const rows=archiveRecords();

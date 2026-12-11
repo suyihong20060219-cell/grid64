@@ -16,31 +16,37 @@ if (location.protocol === "file:") {
   location.replace(archiveUrl.href);
 }
 </script>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <link rel="stylesheet" href="collection-stories.css?v=5">
-<script defer src="language.js?v=27"></script>
+<script defer src="language.js?v=28"></script>
 <script defer src="hero-gallery.js?v=3"></script>
 <script defer src="collection-stories.js?v=3"></script>
 <script defer src="records.js?v=5"></script>
 <script defer src="collection.js?v=15"></script>
-<script defer src="archive.js?v=23"></script>
+<script defer src="navigation.js?v=1"></script>
+<script defer src="archive.js?v=24"></script>
 <script defer src="editor.js?v=8"></script>
 </head>
 <body>
 <a class="skip" href="#archive"><span data-i18n="Skip to archive">Skip to archive</span></a>
-<header class="landing" id="top">
-<div class="top">
+<header class="top">
 <a class="brand" href="#top" aria-label="GRID 64 home" data-label="GRID 64 home"><i></i> GRID<span>/</span>64</a>
-<nav aria-label="Main navigation" data-label="Main navigation"><a href="#archive"><span data-i18n="Index">Index</span></a><a href="#stories"><span data-i18n="Stories">Stories</span></a><a href="#study"><span data-i18n="Field notes">Field notes</span></a></nav>
-<div class="header-tools"><button type="button" id="open-editor" data-i18n="Add collection item">Add collection item</button><button type="button" id="language" lang="zh-Hans" aria-label="切换到中文">中文</button></div>
-</div>
+<nav aria-label="Main navigation" data-label="Main navigation">
+<a href="#top" aria-current="location"><span data-i18n="Home">Home</span></a>
+<a href="#archive"><span data-i18n="Archive">Archive</span></a>
+<a href="#more"><span data-i18n="More">More</span></a>
+</nav>
+<div class="header-tools"><button type="button" id="language" lang="zh-Hans" aria-label="切换到中文">中文</button></div>
+</header>
+<main>
+<div class="landing" id="top">
 <section class="hero" aria-labelledby="hero-title">
 <div class="hero-grid" aria-hidden="true"></div>
 <div class="hero-info">
 <p class="eyebrow"><b>03</b> / <span data-i18n="TO GATHER — PUBLISHING &amp; NARRATIVE">TO GATHER — PUBLISHING &amp; NARRATIVE</span></p>
 <h1 id="hero-title">GRID<span>/</span>64</h1>
 <p class="hero-sub"><span data-i18n="A miniature motorsport archive.">A miniature motorsport archive.</span></p>
-<a class="primary" href="#stories"><span data-i18n="Scroll to explore">Scroll to explore</span> <span class="direction-icon direction-down" aria-hidden="true"></span></a>
+<a class="primary" href="#archive"><span data-i18n="Scroll to explore">Scroll to explore</span> <span class="direction-icon direction-down" aria-hidden="true"></span></a>
 </div>
 <section class="hero-gallery" aria-label="Collection photos" data-label="Collection photos">
 <div class="hero-gallery-track">
@@ -55,8 +61,44 @@ if (location.protocol === "file:") {
 </section>
 <div class="hero-strip"><span><span data-i18n="FIG. 01 / SCALE STUDY">FIG. 01 / SCALE STUDY</span></span><span>FORMULA 1 <em>·</em> GT3 <em>·</em> SUPER GT</span><span><span data-i18n="CURATED BY SU YIHONG">CURATED BY SU YIHONG</span></span></div>
 </section>
+</div>
+<section class="archive section" id="archive" aria-labelledby="archive-title">
+<div class="section-head"><p class="eyebrow"><b>01</b> / <span data-i18n="OBJECT RECORDS">OBJECT RECORDS</span></p><h2 id="archive-title" tabindex="-1"><span data-i18n="The grid">The grid</span><span>.</span></h2><p><span data-i18n="Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.">Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.</span></p></div>
+<div class="archive-browser" id="archive-browser">
+<div class="archive-toolbar">
+<label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Search the archive" data-label="Search the archive" placeholder="Search the archive" data-placeholder="Search the archive"></label>
+<button type="button" class="archive-filter-trigger" id="filter-trigger" aria-expanded="false" aria-controls="archive-filter-panel"><span data-i18n="Filter &amp; display">Filter &amp; display</span><span class="archive-chevron" aria-hidden="true"></span></button>
+</div>
+<div class="archive-applied" id="archive-applied" hidden>
+<h3 id="applied-heading" tabindex="-1" data-i18n="Applied filters">Applied filters</h3>
+<button type="button" class="archive-reset" id="reset-filters" data-i18n="Reset filters">Reset filters</button>
+<ul id="filter-chips"></ul>
+</div>
+<div class="archive-filter-panel" id="archive-filter-panel" hidden>
+<div class="archive-facets" id="archive-facets"></div>
+<div class="archive-display">
+<h3 data-i18n="Display">Display</h3>
+<label><span data-i18n="Group by">Group by</span> <select id="group"><option value="" data-i18n="No grouping">No grouping</option><option value="maker" data-i18n="Model brand">Model brand</option><option value="series" data-i18n="Race series">Race series</option><option value="spec" data-i18n="Race category">Race category</option></select></label>
+<label><span data-i18n="Sort">Sort</span> <select id="order"><option value="name" data-i18n="Car name A–Z">Car name A–Z</option><option value="year" data-i18n="Newest race year">Newest race year</option></select></label>
+</div>
+<label class="archive-option archive-favorites"><input type="checkbox" id="favorites-only"><span data-i18n="Favorites only">Favorites only</span></label>
+<button type="button" class="archive-done" id="filter-done" data-i18n="View results">View results</button>
+</div>
+<div class="result-line"><p id="result-count" aria-live="polite"></p><p id="record-status"></p></div>
+<div id="cards"></div>
+<div class="empty" id="empty" hidden><p id="empty-message">No records match those filters.</p><button type="button" id="remove-related"></button></div>
+</div>
+</section>
+<div id="more" hidden>
+<header class="more-intro section">
+<h1 id="more-title" tabindex="-1"><span data-i18n="More">More</span><span>.</span></h1>
+<nav class="more-index" aria-label="In this section" data-label="In this section">
+<a href="#stories"><span aria-hidden="true">01</span><strong data-i18n="Trackside">Trackside</strong><i class="direction-icon direction-down" aria-hidden="true"></i></a>
+<a href="#workbench"><span aria-hidden="true">02</span><strong data-i18n="At the workbench">At the workbench</strong><i class="direction-icon direction-down" aria-hidden="true"></i></a>
+<a href="#liveries"><span aria-hidden="true">03</span><strong data-i18n="Side by side">Side by side</strong><i class="direction-icon direction-down" aria-hidden="true"></i></a>
+<a href="#study"><span aria-hidden="true">04</span><strong data-i18n="Field notes">Field notes</strong><i class="direction-icon direction-down" aria-hidden="true"></i></a>
+</nav>
 </header>
-<main>
 <section class="story-study trackside" id="stories" aria-labelledby="trackside-title">
   <div class="story-kicker">
     <span data-i18n="My first race in person">My first race in person</span>
@@ -121,6 +163,18 @@ if (location.protocol === "file:") {
     <span data-i18n="Model work and photographs / Su Yihong" class="meta">Model work and photographs / Su Yihong</span>
   </div>
 </section>
+<section class="concept section" id="concept" aria-labelledby="concept-title">
+<div class="concept-layout">
+<section class="hero-gallery concept-gallery" aria-label="Making and documenting the collection" data-label="Making and documenting the collection">
+<div class="hero-gallery-track"><img src="assets/process-01.webp" srcset="assets/process-01-640.webp 640w, assets/process-01.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Applying a protective clear coat to my 2023 GSR racing miniature." data-alt="Applying a protective clear coat to my 2023 GSR racing miniature."><img src="assets/process-02.webp" srcset="assets/process-02-640.webp 640w, assets/process-02.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery." data-alt="My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery."><img src="assets/process-03.webp" srcset="assets/process-03-640.webp 640w, assets/process-03.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Applying waterslide decals to the Marin Kitagawa AMG miniature." data-alt="Applying waterslide decals to the Marin Kitagawa AMG miniature."><img src="assets/process-04.webp" srcset="assets/process-04-640.webp 640w, assets/process-04.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="My display cabinet, where collected and handmade models come together." data-alt="My display cabinet, where collected and handmade models come together."><img src="assets/process-05.webp" srcset="assets/process-05-640.webp 640w, assets/process-05.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Photographing models for GRID/64, turning a physical collection into a digital archive." data-alt="Photographing models for GRID/64, turning a physical collection into a digital archive."></div>
+<div class="concept-caption"><span data-gallery-caption ><span data-i18n="Applying a protective clear coat to my 2023 GSR racing miniature.">Applying a protective clear coat to my 2023 GSR racing miniature.</span></span><span data-gallery-caption hidden><span data-i18n="My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery.">My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery.</span></span><span data-gallery-caption hidden><span data-i18n="Applying waterslide decals to the Marin Kitagawa AMG miniature.">Applying waterslide decals to the Marin Kitagawa AMG miniature.</span></span><span data-gallery-caption hidden><span data-i18n="My display cabinet, where collected and handmade models come together.">My display cabinet, where collected and handmade models come together.</span></span><span data-gallery-caption hidden><span data-i18n="Photographing models for GRID/64, turning a physical collection into a digital archive.">Photographing models for GRID/64, turning a physical collection into a digital archive.</span></span></div>
+<div class="hero-gallery-controls" hidden><span class="gallery-count" aria-hidden="true">01 / 05</span><button type="button" class="hero-gallery-toggle" aria-label="Pause photos" data-label="Pause photos"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 1" data-label="Show photo 1" aria-pressed="true"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 2" data-label="Show photo 2" aria-pressed="false"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 3" data-label="Show photo 3" aria-pressed="false"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 4" data-label="Show photo 4" aria-pressed="false"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 5" data-label="Show photo 5" aria-pressed="false"></button></div>
+</section>
+<div class="concept-copy"><p class="eyebrow"><span data-i18n="THE CONCEPT">THE CONCEPT</span></p>
+<h2 id="concept-title"><span data-i18n="A Personal Grid">A Personal Grid</span><span class="concept-period">.</span></h2>
+<p><span data-i18n="I collect racing miniatures because each one connects me to a moment worth keeping: my first race in person, a favourite driver’s victory, or a livery I wanted to recreate by hand.">I collect racing miniatures because each one connects me to a moment worth keeping: my first race in person, a favourite driver’s victory, or a livery I wanted to recreate by hand.</span></p><p><span data-i18n="GRID/64 brings these models together through photography, research and cataloguing, placing racing history alongside personal experience. Visitors can browse by team, series and car, or follow my reasons for collecting to discover connections between models that look very different. Moving from the display cabinet to the screen, I want this personal collection to become a story others can explore, and one that can continue to grow.">GRID/64 brings these models together through photography, research and cataloguing, placing racing history alongside personal experience. Visitors can browse by team, series and car, or follow my reasons for collecting to discover connections between models that look very different. Moving from the display cabinet to the screen, I want this personal collection to become a story others can explore, and one that can continue to grow.</span></p></div>
+</div>
+</section>
 <section class="story-study four" id="liveries" aria-labelledby="liveries-title">
   <div class="story-kicker">
     <span data-i18n="How I look at the collection">How I look at the collection</span>
@@ -160,9 +214,7 @@ if (location.protocol === "file:") {
     <p data-i18n="The livery was the reason I wanted that exact car. I stripped a base model, repainted it and applied new decals to keep this version alongside the earlier ones.">The livery was the reason I wanted that exact car. I stripped a base model, repainted it and applied new decals to keep this version alongside the earlier ones.</p>
   </div>
 </section>
-<section class="archive section" id="archive" aria-labelledby="archive-title">
-<div class="section-head"><p class="eyebrow"><b>01</b> / <span data-i18n="OBJECT RECORDS">OBJECT RECORDS</span></p><h2 id="archive-title" tabindex="-1"><span data-i18n="The grid">The grid</span><span>.</span></h2><p><span data-i18n="Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.">Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.</span></p></div>
-<section class="archive-selection" id="archive-selection" aria-labelledby="selection-title">
+<section class="archive-selection section" id="archive-selection" aria-labelledby="selection-title">
   <div class="archive-selection-copy">
     <h3 id="selection-title" data-i18n="One driver, three Ferraris">One driver, three Ferraris</h3>
     <p data-i18n="I lined up three of Leclerc’s No. 16s. Look for the number they share, then follow the changes in the wings, wheels and colour.">I lined up three of Leclerc’s No. 16s. Look for the number they share, then follow the changes in the wings, wheels and colour.</p>
@@ -185,46 +237,9 @@ if (location.protocol === "file:") {
     </a>
   </div>
 </section>
-<div class="archive-browser" id="archive-browser">
-<div class="archive-toolbar">
-<label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Search the archive" data-label="Search the archive" placeholder="Search the archive" data-placeholder="Search the archive"></label>
-<button type="button" class="archive-filter-trigger" id="filter-trigger" aria-expanded="false" aria-controls="archive-filter-panel"><span data-i18n="Filter &amp; display">Filter &amp; display</span><span class="archive-chevron" aria-hidden="true"></span></button>
-</div>
-<div class="archive-applied" id="archive-applied" hidden>
-<h3 id="applied-heading" tabindex="-1" data-i18n="Applied filters">Applied filters</h3>
-<button type="button" class="archive-reset" id="reset-filters" data-i18n="Reset filters">Reset filters</button>
-<ul id="filter-chips"></ul>
-</div>
-<div class="archive-filter-panel" id="archive-filter-panel" hidden>
-<div class="archive-facets" id="archive-facets"></div>
-<div class="archive-display">
-<h3 data-i18n="Display">Display</h3>
-<label><span data-i18n="Group by">Group by</span> <select id="group"><option value="" data-i18n="No grouping">No grouping</option><option value="maker" data-i18n="Model brand">Model brand</option><option value="series" data-i18n="Race series">Race series</option><option value="spec" data-i18n="Race category">Race category</option></select></label>
-<label><span data-i18n="Sort">Sort</span> <select id="order"><option value="name" data-i18n="Car name A–Z">Car name A–Z</option><option value="year" data-i18n="Newest race year">Newest race year</option></select></label>
-</div>
-<label class="archive-option archive-favorites"><input type="checkbox" id="favorites-only"><span data-i18n="Favorites only">Favorites only</span></label>
-<button type="button" class="archive-done" id="filter-done" data-i18n="View results">View results</button>
-</div>
-<div class="result-line"><p id="result-count" aria-live="polite"></p><p id="record-status"></p></div>
-<div id="cards"></div>
-<div class="empty" id="empty" hidden><p id="empty-message">No records match those filters.</p><button type="button" id="remove-related"></button></div>
-</div>
-</section>
-<section class="concept section" id="concept" aria-labelledby="concept-title">
-<div class="concept-layout">
-<section class="hero-gallery concept-gallery" aria-label="Making and documenting the collection" data-label="Making and documenting the collection">
-<div class="hero-gallery-track"><img src="assets/process-01.webp" srcset="assets/process-01-640.webp 640w, assets/process-01.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Applying a protective clear coat to my 2023 GSR racing miniature." data-alt="Applying a protective clear coat to my 2023 GSR racing miniature."><img src="assets/process-02.webp" srcset="assets/process-02-640.webp 640w, assets/process-02.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery." data-alt="My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery."><img src="assets/process-03.webp" srcset="assets/process-03-640.webp 640w, assets/process-03.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Applying waterslide decals to the Marin Kitagawa AMG miniature." data-alt="Applying waterslide decals to the Marin Kitagawa AMG miniature."><img src="assets/process-04.webp" srcset="assets/process-04-640.webp 640w, assets/process-04.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="My display cabinet, where collected and handmade models come together." data-alt="My display cabinet, where collected and handmade models come together."><img src="assets/process-05.webp" srcset="assets/process-05-640.webp 640w, assets/process-05.webp 1000w" sizes="(max-width: 760px) 90vw, 40vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Photographing models for GRID/64, turning a physical collection into a digital archive." data-alt="Photographing models for GRID/64, turning a physical collection into a digital archive."></div>
-<div class="concept-caption"><span data-gallery-caption ><span data-i18n="Applying a protective clear coat to my 2023 GSR racing miniature.">Applying a protective clear coat to my 2023 GSR racing miniature.</span></span><span data-gallery-caption hidden><span data-i18n="My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery.">My newly completed Mercedes-AMG miniature in Verstappen’s Nürburgring endurance racing livery.</span></span><span data-gallery-caption hidden><span data-i18n="Applying waterslide decals to the Marin Kitagawa AMG miniature.">Applying waterslide decals to the Marin Kitagawa AMG miniature.</span></span><span data-gallery-caption hidden><span data-i18n="My display cabinet, where collected and handmade models come together.">My display cabinet, where collected and handmade models come together.</span></span><span data-gallery-caption hidden><span data-i18n="Photographing models for GRID/64, turning a physical collection into a digital archive.">Photographing models for GRID/64, turning a physical collection into a digital archive.</span></span></div>
-<div class="hero-gallery-controls" hidden><span class="gallery-count" aria-hidden="true">01 / 05</span><button type="button" class="hero-gallery-toggle" aria-label="Pause photos" data-label="Pause photos"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 1" data-label="Show photo 1" aria-pressed="true"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 2" data-label="Show photo 2" aria-pressed="false"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 3" data-label="Show photo 3" aria-pressed="false"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 4" data-label="Show photo 4" aria-pressed="false"></button><button type="button" class="hero-gallery-dot" aria-label="Show photo 5" data-label="Show photo 5" aria-pressed="false"></button></div>
-</section>
-<div class="concept-copy"><p class="eyebrow"><b>02</b> / <span data-i18n="THE CONCEPT">THE CONCEPT</span></p>
-<h2 id="concept-title"><span data-i18n="A Personal Grid">A Personal Grid</span><span class="concept-period">.</span></h2>
-<p><span data-i18n="I collect racing miniatures because each one connects me to a moment worth keeping: my first race in person, a favourite driver’s victory, or a livery I wanted to recreate by hand.">I collect racing miniatures because each one connects me to a moment worth keeping: my first race in person, a favourite driver’s victory, or a livery I wanted to recreate by hand.</span></p><p><span data-i18n="GRID/64 brings these models together through photography, research and cataloguing, placing racing history alongside personal experience. Visitors can browse by team, series and car, or follow my reasons for collecting to discover connections between models that look very different. Moving from the display cabinet to the screen, I want this personal collection to become a story others can explore, and one that can continue to grow.">GRID/64 brings these models together through photography, research and cataloguing, placing racing history alongside personal experience. Visitors can browse by team, series and car, or follow my reasons for collecting to discover connections between models that look very different. Moving from the display cabinet to the screen, I want this personal collection to become a story others can explore, and one that can continue to grow.</span></p></div>
-</div>
-</section>
 <section class="study section" id="study" aria-labelledby="study-title">
-<div class="section-head"><p class="eyebrow"><b>03</b> / <span data-i18n="CURATORIAL NOTES">CURATORIAL NOTES</span></p><h2 id="study-title"><span data-i18n="Field notes">Field notes</span><span>.</span></h2><p><span data-i18n="What survives when a racing car becomes a model? Number, colour, wing and silhouette are the starting points for reading each object.">What survives when a racing car becomes a model? Number, colour, wing and silhouette are the starting points for reading each object.</span></p></div>
-<article class="essay"><div><p class="eyebrow"><span data-i18n="COLLECTION METHOD">COLLECTION METHOD</span></p><h3><span data-i18n="Different scales. Different rules.">Different scales. Different rules.</span></h3></div><div><p><span data-i18n="Place models next to one another and note their individual scales. Start with the overall silhouette, then look for what identifies a specific race entry: the number panel, livery or small changes to the body.">Place models next to one another and note their individual scales. Start with the overall silhouette, then look for what identifies a specific race entry: the number panel, livery or small changes to the body.</span></p><p><span data-i18n="The archive keeps the full-size car and the physical miniature in separate records within each entry. A racing season is not the model’s release date; a manufacturer’s catalogue number is not the number printed on the car.">The archive keeps the full-size car and the physical miniature in separate records within each entry. A racing season is not the model’s release date; a manufacturer’s catalogue number is not the number printed on the car.</span></p><button type="button" class="text-btn" id="crosslink"><span data-i18n="See GT3 entries within Super GT">See GT3 entries within Super GT</span> <span class="direction-icon direction-up-right" aria-hidden="true"></span></button></div></article>
+<div class="section-head"><p class="eyebrow"><span data-i18n="CURATORIAL NOTES">CURATORIAL NOTES</span></p><h2 id="study-title"><span data-i18n="Field notes">Field notes</span><span>.</span></h2><p><span data-i18n="What survives when a racing car becomes a model? Number, colour, wing and silhouette are the starting points for reading each object.">What survives when a racing car becomes a model? Number, colour, wing and silhouette are the starting points for reading each object.</span></p></div>
+<article class="essay"><div><p class="eyebrow"><span data-i18n="COLLECTION METHOD">COLLECTION METHOD</span></p><h3><span data-i18n="Different scales. Different rules.">Different scales. Different rules.</span></h3></div><div><p><span data-i18n="Place models next to one another and note their individual scales. Start with the overall silhouette, then look for what identifies a specific race entry: the number panel, livery or small changes to the body.">Place models next to one another and note their individual scales. Start with the overall silhouette, then look for what identifies a specific race entry: the number panel, livery or small changes to the body.</span></p><p><span data-i18n="The archive keeps the full-size car and the physical miniature in separate records within each entry. A racing season is not the model’s release date; a manufacturer’s catalogue number is not the number printed on the car.">The archive keeps the full-size car and the physical miniature in separate records within each entry. A racing season is not the model’s release date; a manufacturer’s catalogue number is not the number printed on the car.</span></p><a href="#archive-browser" class="text-btn" id="crosslink"><span data-i18n="See GT3 entries within Super GT">See GT3 entries within Super GT</span> <span class="direction-icon direction-up-right" aria-hidden="true"></span></a></div></article>
 <div class="source-title"><h3><span data-i18n="Design references">Design references</span></h3><span><span data-i18n="04 READINGS">04 READINGS</span></span></div>
 <div class="sources">
 <a href="https://www.itsoffbrand.com/our-work/lando-norris"><b><span data-i18n="01 / VISUAL RHYTHM">01 / VISUAL RHYTHM</span></b><h4>Lando Norris</h4><p><span data-i18n="OFF+BRAND’s case study informed the oversized type and short, race-inspired transitions.">OFF+BRAND’s case study informed the oversized type and short, race-inspired transitions.</span></p><span class="direction-icon direction-up-right" aria-hidden="true"></span></a>
@@ -234,8 +249,9 @@ if (location.protocol === "file:") {
 </div>
 <p class="method-note"><span data-i18n="Classification reference:">Classification reference:</span> <a href="https://supergt.net/en/about-super-gt/regulation/technical_regulations"><span data-i18n="SUPER GT technical regulations">SUPER GT technical regulations</span></a>. GT300 can include FIA GT3 machinery, so series and specification are separate filters.</p>
 </section>
+</div>
 </main>
-<footer class="footer"><a class="brand" href="#top"><i></i> GRID<span>/</span>64</a><div class="footer-credit"><p class="footer-author"><span data-i18n="Designed &amp; curated by Su Yihong · 2026">Designed &amp; curated by Su Yihong · 2026</span></p><p class="footer-notice"><span data-i18n="A personal student project for study and exchange. Non-commercial. Racing reference images are credited at their sources. Third-party brands and trademarks belong to their respective owners.">A personal student project for study and exchange. Non-commercial. Racing reference images are credited at their sources. Third-party brands and trademarks belong to their respective owners.</span></p></div><a href="#top"><span data-i18n="Back to top">Back to top</span> <span class="direction-icon direction-up" aria-hidden="true"></span></a></footer>
+<footer class="footer"><a class="brand" href="#top"><i></i> GRID<span>/</span>64</a><div class="footer-credit"><p class="footer-author"><span data-i18n="Designed &amp; curated by Su Yihong · 2026">Designed &amp; curated by Su Yihong · 2026</span></p><p class="footer-notice"><span data-i18n="A personal student project for study and exchange. Non-commercial. Racing reference images are credited at their sources. Third-party brands and trademarks belong to their respective owners.">A personal student project for study and exchange. Non-commercial. Racing reference images are credited at their sources. Third-party brands and trademarks belong to their respective owners.</span></p><button type="button" class="text-btn" id="open-editor" data-i18n="Add collection item">Add collection item</button></div><a href="#top"><span data-i18n="Back to top">Back to top</span> <span class="direction-icon direction-up" aria-hidden="true"></span></a></footer>
 <dialog id="record" aria-labelledby="record-title">
 <div class="dialog-bar"><span id="record-id"></span><div class="dialog-actions"><button type="button" id="record-language" lang="zh-Hans" aria-label="切换到中文">中文</button><button type="button" id="close-record" aria-label="Close object record" data-label="Close object record">✕</button></div></div>
 <div id="record-content"></div>
