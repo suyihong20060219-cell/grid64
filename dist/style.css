@@ -414,3 +414,48 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
   .more-index{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
   .more-index a{font-size:13px;gap:6px}
 }
+
+/* The native dialog keeps the moving pattern behind the record and its controls. */
+#record::backdrop{
+  inset:-40px calc(-120px - 16vh);
+  background:
+    linear-gradient(90deg,transparent,#070d11b8 36%,#070d11b8 64%,transparent),
+    repeating-conic-gradient(#2b414bde 0% 25%,#0b1319e8 0% 50%) 0 0/104px 104px;
+  transform:skewX(-13deg);
+}
+@media(prefers-reduced-motion:no-preference){
+  #record[open]::backdrop{animation:record-flag-drift 16s linear infinite}
+  #record[data-motion-paused]::backdrop{animation-play-state:paused}
+}
+@keyframes record-flag-drift{
+  from{transform:skewX(-13deg) translateX(-104px)}
+  to{transform:skewX(-13deg) translateX(0)}
+}
+#pause-backdrop span{
+  display:block;width:9px;height:11px;margin:auto;border-inline:2px solid currentColor;
+}
+#pause-backdrop[aria-pressed="true"] span{
+  width:0;height:0;border:0;border-block:6px solid transparent;border-left:9px solid currentColor;
+}
+@media(prefers-reduced-motion:reduce){
+  #pause-backdrop{display:none}
+}
+
+.card-hover-frame{
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;background:#24272b;
+  pointer-events:none;
+}
+.card-hover-frame.is-incoming{animation:card-flag-reveal .48s linear both}
+@keyframes card-flag-reveal{
+  from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}
+  to{clip-path:polygon(0 0,122% 0,100% 100%,0 100%)}
+}
+.card-art.is-wiping::after{
+  content:"";position:absolute;top:-25%;left:0;height:150%;width:34%;z-index:1;pointer-events:none;
+  background:repeating-conic-gradient(#80b3c8 0% 25%,#1b2830 0% 50%) 0 0/48px 48px;
+  animation:card-flag-wipe .48s linear both;
+}
+@keyframes card-flag-wipe{
+  from{transform:translateX(-155%) skewX(-17deg)}
+  to{transform:translateX(369%) skewX(-17deg)}
+}

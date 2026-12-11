@@ -125,6 +125,85 @@ document.addEventListener("error", event => {
   image.removeAttribute("srcset");
   image.src = original;
 }, true);
+const archiveCards = $("cards");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let cardPreview;
+
+function stopCardPreview() {
+  if (!cardPreview) return;
+  clearTimeout(cardPreview.timer);
+  cardPreview.art.classList.remove("is-wiping");
+  cardPreview.art.querySelectorAll(".card-hover-frame").forEach(frame => frame.remove());
+  cardPreview = undefined;
+}
+
+async function advanceCardPreview(preview) {
+  const path = preview.photos[preview.next];
+  const frame = new Image();
+  frame.className = "card-hover-frame";
+  frame.alt = "";
+  frame.setAttribute("aria-hidden", "true");
+  frame.fetchPriority = "low";
+  frame.decoding = "async";
+  if (path) {
+    const width = preview.art.clientWidth * devicePixelRatio > 360 ? 560 : 360;
+    frame.src = webPhoto(path, width);
+    try {
+      await frame.decode();
+    } catch {
+      if (cardPreview !== preview) return;
+      // Still provide a preview if an older publication lacks the new size.
+      frame.src = webPhoto(path, 176);
+      try { await frame.decode(); } catch {
+        if (cardPreview === preview) stopCardPreview();
+        return;
+      }
+    }
+  } else {
+    const cover = preview.art.querySelector(".object-photo");
+    frame.src = cover.currentSrc || cover.src;
+    try { await frame.decode(); } catch { return; }
+  }
+  if (cardPreview !== preview) return;
+
+  const previous = preview.art.querySelector(".card-hover-frame");
+  frame.classList.add("is-incoming");
+  preview.art.append(frame);
+  preview.art.classList.add("is-wiping");
+  frame.addEventListener("animationend", () => {
+    previous?.remove();
+    frame.classList.remove("is-incoming");
+    preview.art.classList.remove("is-wiping");
+    preview.next = (preview.next + 1) % preview.photos.length;
+    preview.timer = setTimeout(() => advanceCardPreview(preview), 1350);
+  }, {once:true});
+}
+
+archiveCards.addEventListener("pointerover", event => {
+  if (event.pointerType !== "mouse" || reducedMotion.matches || document.hidden || document.querySelector("dialog[open]")) return;
+  const card = event.target.closest(".card");
+  if (!card || card.contains(event.relatedTarget) || card === cardPreview?.card) return;
+  stopCardPreview();
+  const id = card.querySelector("[data-record]").dataset.record;
+  const record = renderedCards?.list.find(item => item.id === id);
+  if (!record?.photo || !Array.isArray(record.photos)) return;
+  const photos = [...new Set(record.photos.filter(path => referenceImagePath(path) &&
+    path !== record.photo && path !== record.previewPhoto && path !== record.thumbnail))];
+  if (!photos.length) return;
+
+  // The last entry returns to the original cover before the cycle repeats.
+  photos.push(null);
+  const art = card.querySelector(".card-art");
+  const preview = {card, art, photos, next:0};
+  cardPreview = preview;
+  preview.timer = setTimeout(() => advanceCardPreview(preview), 450);
+});
+archiveCards.addEventListener("pointerout", event => {
+  if (event.pointerType === "mouse" && cardPreview && !cardPreview.card.contains(event.relatedTarget)) stopCardPreview();
+});
+reducedMotion.addEventListener("change", stopCardPreview);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopCardPreview(); });
+
 function displayName(x) {return LANG==="zh" && x.carZh ? x.carZh : x.car;}
 function localized(x, field) {return LANG==="zh" && x[field+"Zh"] ? x[field+"Zh"] : x[field];}
 function tagLabel(key,value) {
@@ -241,6 +320,7 @@ function update() {
   const group = $("group").value;
   if (!renderedCards || renderedCards.lang !== LANG || renderedCards.group !== group ||
       renderedCards.list.length !== list.length || list.some((record, index) => record !== renderedCards.list[index])) {
+    stopCardPreview();
     milestoneResize?.disconnect();
     cardPhotoObserver?.disconnect();
     $("cards").innerHTML = renderGroups(list, group);
@@ -405,6 +485,11 @@ function collectorNote(x) {
   </section>`;
 }
 const dialog = $("record");
+const pauseBackdrop = $("pause-backdrop");
+pauseBackdrop.addEventListener("click", () => {
+  const paused = dialog.toggleAttribute("data-motion-paused");
+  pauseBackdrop.setAttribute("aria-pressed", String(paused));
+});
 const referenceObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries, observer) => {
   for (const {target, isIntersecting} of entries) {
     if (!isIntersecting) continue;
@@ -501,6 +586,7 @@ function openRecord(id, previewRecord=null) {
     <div class="detail-plate${x.photo ? " has-photo" : ""}">${gallery(x)}</div>
     <div class="detail-main"><p class="eyebrow">${[t(x.series),safetyCar&&t(SAFETY_CAR_SPEC),x.year,raceNumber(x)].filter(Boolean).map(esc).join(" / ")}</p><h2 id="record-title">${esc(displayName(x))}</h2>${links?`<div class="record-actions">${favoriteButton(x,true)} <a class="record-permalink" href="${esc(recordHref(x.id))}">${t("Record link")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a></div>`:""}${collectorNote(x)}${details}</div>
   </div>${referenceSection(x,refImages)}${extra ? `<div class="detail-note">${extra}</div>` : ""}`;
+  stopCardPreview();
   if (!dialog.open) dialog.showModal(); else dialog.scrollTop = 0;
   referenceObserver?.disconnect();
   dialog.querySelectorAll("[data-reference-preview]").forEach(image => referenceObserver?.observe(image));

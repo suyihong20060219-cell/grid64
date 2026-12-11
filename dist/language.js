@@ -113,6 +113,7 @@ Object.assign(ZH, {
 });
 
 Object.assign(ZH, {
+  "Pause background motion": "暂停背景动效",
   Home: "首页",
   Archive: "收藏索引",
   More: "更多",

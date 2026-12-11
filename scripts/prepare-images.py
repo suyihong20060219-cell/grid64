@@ -23,6 +23,8 @@ for record in json.loads((DIST / "collection/index.json").read_text(encoding="ut
     add(cover, (360, 80), (560, 86))
     for path in [record.get("photo"), *(record.get("photos") or [])]:
         add(path, (176, 79))
+        if path not in paths:
+            add(path, (360, 80), (560, 86))
     for reference in record.get("referencePhotos") or []:
         if reference and not reference.get("sourceOnly"):
             add(reference.get("src"), (720, 83))
