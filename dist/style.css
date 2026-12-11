@@ -14,7 +14,7 @@
 .card [data-record]:hover svg{transform:rotate(-5deg) scale(1.06)}
 .card-meta,.card-figure{position:absolute;z-index:2;font:9px/1.1 var(--mono);letter-spacing:.07em;color:#e4e9e9}
 .card-meta{top:10px;right:10px}
-.card-figure{bottom:10px;left:10px;max-width:calc(100% - 56px)}
+.card-figure{bottom:10px;left:10px;max-width:calc(100% - 20px)}
 .ghost{font-size:clamp(58px,9vw,135px);letter-spacing:-.09em;color:#aeb7af22;font-weight:900;line-height:.8;position:absolute;top:18%;right:8%;z-index:-1}
 .card-info{width:100%;min-width:0;flex:1;padding:13px;min-height:112px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .card-info>div{min-width:0}
@@ -80,49 +80,18 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
 
 
 .header-tools{display:flex;justify-content:flex-end;align-items:center;gap:7px}
-.header-tools button,.editor-actions button{border:1px solid #596875;background:#181d21;color:var(--paper);padding:8px 11px;font-weight:700;font-size:12px}
-.header-tools button:hover,.editor-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.header-tools button{border:1px solid #596875;background:#181d21;color:var(--paper);padding:8px 11px;font-weight:700;font-size:12px}
+.header-tools button:hover{border-color:var(--accent);color:var(--accent)}
 #language{min-width:43px;min-height:36px}
 .hero-sub{max-width:15ch}
 :lang(zh-Hans) .hero-sub{max-width:none;letter-spacing:0}
 :lang(zh-Hans) .section-head h2,:lang(zh-Hans) .essay h3,:lang(zh-Hans) .detail-main h2{letter-spacing:-.035em}
-#collection-form{padding:clamp(16px,3vw,28px)}
-.editor-intro{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:17px}
-.editor-intro h2{font-size:clamp(23px,4vw,34px);line-height:1.13;letter-spacing:-.035em}
-.editor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#collection-form label{min-width:0;display:grid;align-content:start;gap:5px;font-size:13px;color:#d5e0e7}
-#collection-form input,#collection-form textarea,#collection-form select{display:block;width:100%;min-width:0;border:1px solid #596875;background:#11171d;color:#fff;padding:8px 10px;border-radius:0;font-size:16px}
-#collection-form textarea{resize:vertical}
-#collection-form small,#photo-help{font-size:12px;color:#bbc6cc}
-.editor-grid .wide,.editor-grid .photo-field{grid-column:1/-1}
-.photo-field{padding:12px;border:1px dashed #596875}
-#draft-photo{height:155px;max-width:100%;object-fit:contain;justify-self:start;margin-top:5px}
-.editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.editor-actions button{min-height:40px;font-size:13px}
-.editor-actions .publish-button{background:var(--accent);color:#101b22;border-color:var(--accent)}
-.editor-actions .publish-button:hover{background:#bcf0ff;color:#101b22}
-.editor-actions button:disabled{opacity:.6;cursor:wait}
-.publish-panel{background:#202c33;border:1px solid #596875;margin-top:16px;padding:14px}
-.publish-panel p{font-size:13px;margin:7px 0}
-.publish-panel a,#published-link{color:var(--accent)}
-#editor-status{font-size:13px;color:var(--accent);margin-top:12px}
-#editor .dialog-bar,#record .dialog-bar{min-height:55px}
+#record .dialog-bar{min-height:55px}
 .card-info h3,.card-info p,.detail-main h2,.metadata dd{overflow-wrap:anywhere}
-.favorite-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #62717d;border-radius:4px;background:#121a21;color:#f4f8fb;cursor:pointer}
-.favorite-detail:hover{background:#243947;border-color:var(--accent)}
-.favorite-button svg{color:#fff;flex-shrink:0}
-.favorite-button[aria-pressed="true"] svg{color:#ff5964;fill:currentColor}
-.card-favorite{position:absolute;z-index:3;inset:0 0 auto;aspect-ratio:1;pointer-events:none}
-.card .favorite-button{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:#f4f8fb;pointer-events:auto}
-.card .favorite-button::before{grid-area:1/1;content:"";width:26px;height:26px;border:1px solid #77838a;border-radius:50%;background:#141a20}
-.card .favorite-button svg{grid-area:1/1;position:relative;width:14px;height:14px}
-.card .favorite-button:hover::before{border-color:var(--accent)}
-.card .favorite-button:focus-visible{outline-color:var(--accent);outline-offset:-2px}
 
 
 
 .record-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 15px}
-.favorite-detail,.record-permalink{font:600 12px var(--sans)}
 .record-permalink{text-underline-offset:3px}
 .gallery-main{display:grid;place-items:center;min-width:0;aspect-ratio:4/3;background:#1c2227}
 .detail-plate .gallery-main .object-photo{width:100%;height:100%;max-height:100%;object-fit:contain}
@@ -156,9 +125,8 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
 .race-sources ul{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:7px 0 0;gap:7px}
 .race-sources a{display:block;padding:6px 8px;border:1px solid #576571;font-size:12px}
 @media(max-width:670px){.race-reference{padding:16px}.reference-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}}
-@media(max-width:850px){.editor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:670px){.top{grid-template-columns:1fr auto;grid-template-rows:53px auto;height:auto;padding-bottom:7px;row-gap:0}.top nav{grid-row:2;grid-column:1/-1;justify-content:flex-start}.top nav a{padding:5px 0}.header-tools{grid-row:1;grid-column:2}.header-tools button{padding:6px 8px}.detail-main .metadata{gap:10px}}
-@media(max-width:370px){.editor-grid{grid-template-columns:minmax(0,1fr)}.header-tools button{font-size:11px}}
+@media(max-width:370px){.header-tools button{font-size:11px}}
 
 @media(max-width:950px){
   .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -176,11 +144,8 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
   .card-meta,.card-figure{font-size:8px;letter-spacing:0}
   .card-meta{top:5px;right:4px}
   .card-art.has-photo .card-meta span{padding:3px}
-  .card-figure{left:5px;bottom:5px;max-width:calc(100% - 46px)}
+  .card-figure{left:5px;bottom:5px;max-width:calc(100% - 10px)}
   .card-art.has-photo .card-figure{display:none}
-  .card .favorite-button{right:0;bottom:0}
-  .card .favorite-button::before{width:22px;height:22px}
-  .card .favorite-button svg{width:12px;height:12px}
 }
 
 .hero-gallery{
@@ -335,7 +300,6 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
 .archive-display h3{font-size:14px}
 .archive-display label{display:flex;align-items:center;gap:7px;font-size:13px}
 .archive-display select{min-height:39px;max-width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid #a8b5ba;padding:3px 6px}
-.archive-favorites{display:inline-flex;margin:8px 0 0}
 .archive-done{display:block;margin:12px 0 0 auto;min-width:120px}
 .archive-applied{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 15px;
@@ -401,7 +365,6 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
 .more-index a span{font:11px var(--mono);color:var(--accent)}
 .more-index a i{margin-right:3px}
 #more .archive-selection{margin:0;border-top:0;border-bottom:1px solid #465862;padding:clamp(28px,5vw,76px) clamp(20px,5vw,76px)}
-.footer #open-editor{margin-top:12px}
 #crosslink{display:inline-flex;width:fit-content;align-items:center;gap:6px}
 @media(max-width:670px){
   :root{--top-height:57px}

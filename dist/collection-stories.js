@@ -91,12 +91,25 @@ if (tracksideVideo) {
     updatePlayback();
   }
 
+  function loadPoster() {
+    tracksideVideo.poster = tracksideVideo.dataset.poster;
+  }
+
   if (canObserve) {
+    const posterObserver = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      loadPoster();
+      observer.disconnect();
+    }, {rootMargin:"260px 0px"});
+    posterObserver.observe(tracksideVideo);
+
     const playbackObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       updateTrackside();
     }, {threshold:0.08});
     playbackObserver.observe(tracksideVideo);
+  } else {
+    loadPoster();
   }
   tracksideVideo.addEventListener("canplay", updatePlayback);
   tracksideVideo.addEventListener("error", () => {

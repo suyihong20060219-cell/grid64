@@ -62,4 +62,13 @@ for path, width, quality in sorted(build):
             image = image.resize((output_width, height), Image.Resampling.LANCZOS)
         image.save(destination, "WEBP", quality=quality, method=4)
         written += 1
+# Keep the original hero assets and add a sharper fit between 640w and 1200w.
+for image_number in ("01", "02"):
+    name = f"collection-overview-{image_number}"
+    with Image.open(DIST / "assets" / f"{name}.webp") as image:
+        image.resize((800, 600), Image.Resampling.LANCZOS).save(
+            DIST / "assets" / f"{name}-800.webp", "WEBP", quality=86, method=4
+        )
+    written += 1
+
 print(f"Generated {written} WebP previews.")

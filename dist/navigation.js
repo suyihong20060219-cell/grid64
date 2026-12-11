@@ -8,9 +8,13 @@
   const tabs = [...bar.querySelectorAll("nav a")];
   const filter = document.getElementById("filter-trigger");
 
+  let activeDestination;
+
   function setCurrent() {
     const archiveReached = archive.getBoundingClientRect().top <= bar.offsetHeight + 2;
     const current = more.hidden ? (archiveReached ? "#archive" : "#top") : "#more";
+    if (current === activeDestination) return;
+    activeDestination = current;
     for (const link of tabs) {
       if (link.hash === current) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");

@@ -56,16 +56,6 @@ const facets = {
   album: {label: "Photo album", values: x => [x.album]}
 };
 const selected = Object.fromEntries(Object.keys(facets).map(key => [key, new Set()]));
-const favoritesOnly = () => $("favorites-only").checked;
-const FAVORITES_KEY = "grid64:favorites:v1";
-function readFavorites() {
-  try {
-    const stored=JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
-    return new Set(Array.isArray(stored) ? stored.filter(id=>typeof id==="string") : []);
-  } catch {return new Set();}
-}
-let favorites = readFavorites();
-const heartIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 3.4-4.4 6.8-8.8 10.2-4.4-3.4-8.8-6.8-8.8-10.2a4.55 4.55 0 0 1 8.8-1.6 4.55 4.55 0 0 1 8.8 1.6Z"/></svg>';
 const tags = {
   series: ["Race series", x => x.series],
   album: ["Photo album", x => x.album],
@@ -105,18 +95,17 @@ function webPhoto(path, width) {
 function objectImage(x, preview = false, priority = false) {
   if (!x.photo) return diagram(x);
   const cover = [x.previewPhoto, x.thumbnail, x.photo].find(referenceImagePath);
-  const sessionPhoto = sessionPhotos.get(x.id);
-  const source = sessionPhoto || (preview && cover) || x.photo;
+  const source = (preview && cover) || x.photo;
   const sizes = "(max-width: 670px) 46vw, (max-width: 950px) 30vw, 22vw";
   const eager = !preview || (priority && location.hash.startsWith("#archive"));
   const defer = !eager && cardPhotoObserver;
-  const sources = preview && !sessionPhoto && cover
+  const sources = preview && cover
     ? ` ${defer ? "data-cover-srcset" : "srcset"}="${webPhoto(cover,360)} 360w, ${webPhoto(cover,560)} 560w" sizes="${sizes}" data-original="${esc(cover)}"`
     : "";
   const priorityAttributes = eager ? ' fetchpriority="high"' : defer ? "" : ' loading="lazy"';
   return `<img class="object-photo" ${defer ? "data-cover-src" : "src"}="${esc(source)}"${sources} alt="${esc(localized(x,"photoAlt") || displayName(x))}" decoding="async"${priorityAttributes}>`;
 }
-// Keep older cached pages and freshly published editor records usable during deployments.
+// Keep older cached pages and newly published records usable during deployments.
 document.addEventListener("error", event => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement) || !image.dataset.original) return;
@@ -215,35 +204,6 @@ function tagLabel(key,value) {
   return t(value);
 }
 function raceNumber(x) {return x.number ? "#"+x.number : "";}
-function favoriteButton(x, detail=false) {
-  const saved=favorites.has(x.id);
-  return `<button type="button" class="favorite-button${detail?" favorite-detail":""}" data-favorite="${esc(x.id)}" aria-label="${esc(t("Favorite")+": "+displayName(x))}" aria-pressed="${saved}" title="${t(saved?"Remove from favorites":"Add to favorites")}">${heartIcon}${detail?'<span>'+t(saved?"Saved to favorites":"Add to favorites")+'</span>':""}</button>`;
-}
-function syncFavorites(id) {
-  document.querySelectorAll("[data-favorite]").forEach(button=>{
-    if(id && button.dataset.favorite!==id) return;
-    const saved=favorites.has(button.dataset.favorite);
-    button.setAttribute("aria-pressed",String(saved));
-    button.title=t(saved?"Remove from favorites":"Add to favorites");
-    if(button.classList.contains("favorite-detail")) button.querySelector("span").textContent=t(saved?"Saved to favorites":"Add to favorites");
-  });
-}
-function toggleFavorite(button) {
-  const id=button.dataset.favorite;
-  if(favorites.has(id)) favorites.delete(id); else favorites.add(id);
-  try {localStorage.setItem(FAVORITES_KEY,JSON.stringify([...favorites]));} catch {}
-  // Keep the current card nodes, including focus, when the result set is unchanged.
-  if(favoritesOnly()) {
-    const position=[...$("cards").querySelectorAll("[data-favorite]")].indexOf(button);
-    update();
-    if(position>=0) {
-      const remaining=$("cards").querySelectorAll("[data-favorite]");
-      const next=remaining[Math.min(position,remaining.length-1)];
-      (next || $("filter-trigger")).focus({preventScroll:true});
-    }
-  }
-  syncFavorites(id);
-}
 function card(x, priority) {
   const caption=x.photo ? "MODEL PHOTOGRAPH" : "PLAN VIEW / ILLUSTRATION";
   const milestone=localized(x,"milestone");
@@ -256,7 +216,7 @@ function card(x, priority) {
     <div class="card-art${x.photo ? " has-photo" : ""}">${x.scale ? `<div class="card-meta"><span>${esc(x.scale)}</span></div>` : ""}<span class="ghost" aria-hidden="true">${esc(x.number)}</span>${objectImage(x, true, priority)}<span class="card-figure">${t(caption)}</span></div>
     <div class="card-info"><div><p>${meta}</p><h3>${esc(displayName(x))}</h3><p class="team">${secondary}</p></div><span class="arrow" aria-hidden="true"><span class="direction-icon direction-up-right" aria-hidden="true"></span></span></div>
     ${milestoneLabel}
-  </button><div class="card-favorite">${favoriteButton(x)}</div></article>`;
+  </button></article>`;
 }
 const milestoneResize = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
   for (const {target} of entries) {
@@ -292,6 +252,7 @@ function renderGroups(list, field) {
 const englishCarOrder = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
 let archiveReady = false;
 let renderedCards;
+let searchText = new WeakMap();
 function matchesFilters(record, words) {
   const relatedFacet = activeTag && tagFacet(activeTag[0]);
   const relatedMatch = activeTag && tags[activeTag[0]][1](record) === activeTag[1];
@@ -301,15 +262,20 @@ function matchesFilters(record, words) {
     if (!related && !selected[key].size) continue;
     if (!(related && relatedMatch) && !facet.values(record).some(value => selected[key].has(value))) return false;
   }
-  return words.every(word => [record.car,record.carZh,record.team,record.teamZh,record.id,record.catalogId,record.item,record.maker,record.makerZh,record.driver,record.driverZh,record.event,record.eventZh,record.number,"#"+Number(record.number),record.series,record.year,record.spec,record.className,t(record.series),t(record.spec)].join(" ").toLowerCase().includes(word));
+  if (!words.length) return true;
+  let haystack = searchText.get(record);
+  if (haystack === undefined) {
+    haystack = [record.car,record.carZh,record.team,record.teamZh,record.id,record.catalogId,record.item,record.maker,record.makerZh,record.driver,record.driverZh,record.event,record.eventZh,record.number,"#"+Number(record.number),record.series,record.year,record.spec,record.className,t(record.series),t(record.spec)].join(" ").toLowerCase();
+    searchText.set(record, haystack);
+  }
+  return words.every(word => haystack.includes(word));
 }
 function update() {
   if (!archiveReady) return;
   const records=archiveRecords();
   $("crosslink").hidden=!records.some(x=>x.series==="Super GT"&&x.spec==="GT3");
   const words = $("query").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const onlyFavorites = favoritesOnly();
-  const list = records.filter(record => (!onlyFavorites || favorites.has(record.id)) && matchesFilters(record, words));
+  const list = records.filter(record => matchesFilters(record, words));
   const showF1 = list.length && list.every(record => record.series === "Formula 1");
   const sortByYear = $("order").value === "year";
   list.sort((a,b) => {
@@ -329,7 +295,7 @@ function update() {
     renderedCards = {lang: LANG, group, list};
   }
   $("empty").hidden = list.length !== 0;
-  $("empty-message").textContent=t(onlyFavorites?"No favorites in this view. Select the heart on a car to save it.":"No records match those filters.");
+  $("empty-message").textContent=t("No records match those filters.");
   $("remove-related").hidden = !activeTag;
   if (activeTag) $("remove-related").textContent = activeTag[0] === "driver" ? t("Remove driver filter") : t("Remove filter: {filter}").replace("{filter}",tagLabel(...activeTag));
   $("result-count").textContent = `${String(list.length).padStart(2,"0")} / ${String(records.length).padStart(2,"0")} ${t("RECORDS")}`;
@@ -343,7 +309,6 @@ function updateAppliedFilters() {
     for (const value of selected[key]) chips.push([key,value,t(facet.label),tagLabel(key,value)]);
   }
   if ($("query").value.trim()) chips.push(["query", "", t("Search"), $("query").value.trim()]);
-  if (favoritesOnly()) chips.push(["favorite", "", "", t("Favorites only")]);
   $("archive-applied").hidden = !chips.length;
   const list = $("filter-chips");
   const markup = chips.map(([key,value,label,name])=>{
@@ -362,14 +327,12 @@ function updateAppliedFilters() {
 function clearSelections() {
   for (const values of Object.values(selected)) values.clear();
   $("query").value="";
-  $("favorites-only").checked=false;
 }
 let searchFrame;
 $("query").addEventListener("input", () => {
   cancelAnimationFrame(searchFrame);
   searchFrame=requestAnimationFrame(update);
 });
-window.addEventListener("storage",event=>{if(event.key===FAVORITES_KEY || event.key===null){favorites=readFavorites();if(favoritesOnly())update();syncFavorites();}});
 const setFilterPanel = open => {
   $("archive-filter-panel").hidden = !open;
   $("filter-trigger").setAttribute("aria-expanded", String(open));
@@ -410,7 +373,6 @@ $("filter-chips").addEventListener("click", event => {
   const {remove,value} = button.dataset;
   if (remove === "related") clearTag();
   else if (remove === "query") $("query").value = "";
-  else if (remove === "favorite") $("favorites-only").checked = false;
   else selected[remove].delete(value);
   update();
   const remaining = $("filter-chips").querySelectorAll("button");
@@ -459,11 +421,11 @@ function driverFlag(code) {
   const emoji=String.fromCodePoint(...Array.from(iso,letter=>0x1f1e6+letter.charCodeAt(0)-65));
   return `<span class="driver-flag" title="${esc(country)}" aria-hidden="true">${emoji}</span>`;
 }
-function rows(items, links = true) {
+function rows(items) {
   return items.filter(([,v])=>v).map(([label,value,key,code,display]) => {
     const flag=driverFlag(code);
     const shown=display || (key ? t(value) : value);
-    const content = key && links
+    const content = key
       ? `<a class="object-tag" href="${esc(tagHref(key,value))}" aria-label="${esc(t("Browse by")+" "+t(label)+": "+shown)}">${flag}${esc(shown)} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a>`
       : flag+esc(shown);
     return `<div><dt>${t(label)}</dt><dd>${content}</dd></div>`;
@@ -503,9 +465,9 @@ let currentPhotos=[];
 let showingRecordRoute=false;
 function galleryPhotoLabel(index) {return LANG==="zh"?"查看照片 "+(index+1):"View photo "+(index+1);}
 function gallery(x) {
-  const primary=sessionPhotos.get(x.id) || x.photo;
+  const primary=x.photo;
   const other=Array.isArray(x.photos)?x.photos.filter(photoPath):[];
-  currentPhotos=primary?[primary,...new Set(other.filter(path=>path!==x.photo && path!==primary))]:[];
+  currentPhotos=primary?[primary,...new Set(other.filter(path=>path!==primary))]:[];
   if(currentPhotos.length<2) return `${objectImage(x)}<p>${t(x.photo?"MODEL PHOTOGRAPH":"INTERPRETIVE PLAN VIEW")}</p>`;
   return `<div class="gallery-main"><img class="object-photo" src="${esc(primary)}" alt="${esc(localized(x,"photoAlt") || displayName(x))}" fetchpriority="high" decoding="async"></div>
     <p class="gallery-caption">${t("MODEL PHOTOGRAPH")} / <span id="gallery-count">1 / ${currentPhotos.length}</span></p>
@@ -568,23 +530,22 @@ function referenceSection(x, images) {
     ${sources.length?`<div class="race-sources"><h4>${t("Official sources")}</h4><ul>${sources.map(source=>`<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a></li>`).join("")}</ul></div>`:""}
   </section>`;
 }
-function openRecord(id, previewRecord=null) {
-  const x=previewRecord||archiveRecords().find(r=>r.id===id);
+function openRecord(id) {
+  const x=archiveRecords().find(r=>r.id===id);
   if (!x) return;
   currentRecord=x;
   const refImages=referenceImages(x);
   const related=archiveRecords().find(r=>r.id===x.link);
-  const links=x.status!=="draft";
   const safetyCar=isSafetyCar(x);
-  $("record-id").textContent=t(x.status==="draft"?"DRAFT PREVIEW":isCollected(x)?"PERSONAL COLLECTION":"REFERENCE RECORD");
+  $("record-id").textContent=t(isCollected(x)?"PERSONAL COLLECTION":"REFERENCE RECORD");
   const details = `<div class="metadata">
-    <section><h3>${t("Full-size car")}</h3><dl>${rows([["Race series",x.series,"series"],["Photo album",x.album,"album"],["Team",x.team,"team",null,localized(x,"team")],[safetyCar?"Safety car driver":"Driver",x.driver,"driver",x.driverCountry,localized(x,"driver")],["Race / season",x.event,"event",null,localized(x,"event")],[safetyCar?"Role":"Specification",x.spec,"spec"],["Series class",x.className,"className"]],links)}</dl></section>
-    <section><h3>${t("Miniature")}</h3><dl>${rows([["Scale",x.scale || t("To be confirmed"),x.scale?"scale":null],[x.made?"Base model brand":"Model brand",x.maker,"maker",null,localized(x,"maker")],["Catalogue code",x.item]],links)}</dl>${x.source ? `<a href="${esc(x.source)}">${t("Maker’s reference")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a>` : ""}</section>
+    <section><h3>${t("Full-size car")}</h3><dl>${rows([["Race series",x.series,"series"],["Photo album",x.album,"album"],["Team",x.team,"team",null,localized(x,"team")],[safetyCar?"Safety car driver":"Driver",x.driver,"driver",x.driverCountry,localized(x,"driver")],["Race / season",x.event,"event",null,localized(x,"event")],[safetyCar?"Role":"Specification",x.spec,"spec"],["Series class",x.className,"className"]])}</dl></section>
+    <section><h3>${t("Miniature")}</h3><dl>${rows([["Scale",x.scale || t("To be confirmed"),x.scale?"scale":null],[x.made?"Base model brand":"Model brand",x.maker,"maker",null,localized(x,"maker")],["Catalogue code",x.item]])}</dl>${x.source ? `<a href="${esc(x.source)}">${t("Maker’s reference")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a>` : ""}</section>
   </div>`;
-  const extra = `${x.look ? `<p class="eyebrow">${t("LOOK CLOSER")}</p><p>${esc(x.look)}</p>` : ""}${related ? `<button type="button" class="text-btn" data-related="${related.id}">${t("Compare with")} ${esc(displayName(related))} <span class="direction-icon direction-up-right" aria-hidden="true"></span></button>` : ""}${isCollected(x) || x.status==="draft" ? "" : `<p class="disclosure">${t("Catalogue example. Ownership is unconfirmed; the illustration is not an object photograph.")}</p>`}`;
+  const extra = `${x.look ? `<p class="eyebrow">${t("LOOK CLOSER")}</p><p>${esc(x.look)}</p>` : ""}${related ? `<button type="button" class="text-btn" data-related="${related.id}">${t("Compare with")} ${esc(displayName(related))} <span class="direction-icon direction-up-right" aria-hidden="true"></span></button>` : ""}${isCollected(x) ? "" : `<p class="disclosure">${t("Catalogue example. Ownership is unconfirmed; the illustration is not an object photograph.")}</p>`}`;
   $("record-content").innerHTML=`${referenceJump(refImages.length)}<div class="detail-grid">
     <div class="detail-plate${x.photo ? " has-photo" : ""}">${gallery(x)}</div>
-    <div class="detail-main"><p class="eyebrow">${[t(x.series),safetyCar&&t(SAFETY_CAR_SPEC),x.year,raceNumber(x)].filter(Boolean).map(esc).join(" / ")}</p><h2 id="record-title">${esc(displayName(x))}</h2>${links?`<div class="record-actions">${favoriteButton(x,true)} <a class="record-permalink" href="${esc(recordHref(x.id))}">${t("Record link")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a></div>`:""}${collectorNote(x)}${details}</div>
+    <div class="detail-main"><p class="eyebrow">${[t(x.series),safetyCar&&t(SAFETY_CAR_SPEC),x.year,raceNumber(x)].filter(Boolean).map(esc).join(" / ")}</p><h2 id="record-title">${esc(displayName(x))}</h2><div class="record-actions"><a class="record-permalink" href="${esc(recordHref(x.id))}">${t("Record link")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a></div>${collectorNote(x)}${details}</div>
   </div>${referenceSection(x,refImages)}${extra ? `<div class="detail-note">${extra}</div>` : ""}`;
   stopCardPreview();
   if (!dialog.open) dialog.showModal(); else dialog.scrollTop = 0;
@@ -593,8 +554,6 @@ function openRecord(id, previewRecord=null) {
   $("close-record").focus();
 }
 $("cards").addEventListener("click", e => {
-  const favorite=e.target.closest("[data-favorite]");
-  if(favorite) {toggleFavorite(favorite);return;}
   const b=e.target.closest("[data-record]"); if(b) openRecord(b.dataset.record);
 });
 $("archive-selection").addEventListener("click", event => {
@@ -636,8 +595,6 @@ $("record-content").addEventListener("click", e => {
     dialog.scrollTo({top:dialog.scrollTop+section.getBoundingClientRect().top-dialog.getBoundingClientRect().top-bar.offsetHeight,behavior:"instant"});
     return;
   }
-  const favorite=e.target.closest("[data-favorite]");
-  if(favorite) {toggleFavorite(favorite);return;}
   const photo=e.target.closest("[data-photo-index]");
   if(photo) {selectGalleryPhoto(Number(photo.dataset.photoIndex));return;}
   const b=e.target.closest("[data-related]");
@@ -662,11 +619,12 @@ dialog.addEventListener("click", e => {if(e.target===dialog && !e.target.closest
 window.addEventListener("hashchange",()=>{if(!followRecordRoute()) followTag();});
 function switchLanguage() {
   LANG=LANG==="en"?"zh":"en";
+  searchText = new WeakMap();
   translatePage();refreshFilters();update();
   if(dialog.open && currentRecord) {
     const position=dialog.scrollTop;
     const photo=dialog.querySelector('[data-photo-index][aria-pressed="true"]');
-    openRecord(currentRecord.id,currentRecord);
+    openRecord(currentRecord.id);
     if (photo && Number(photo.dataset.photoIndex)>0) selectGalleryPhoto(Number(photo.dataset.photoIndex));
     dialog.scrollTop=position;
     $("record-language").focus({preventScroll:true});
