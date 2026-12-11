@@ -370,6 +370,7 @@ dialog{width:min(890px,calc(100% - 24px));max-height:calc(100dvh - 30px);backgro
 #more{min-height:calc(100vh - var(--top-height))}
 .more-intro{padding-block:clamp(32px,5vw,70px) clamp(20px,3vw,40px)}
 .more-intro h1{font-size:clamp(58px,10vw,144px);line-height:.95;letter-spacing:-.055em;margin-bottom:clamp(20px,4vw,44px)}
+#more-title:focus{outline:none}
 .more-intro h1 span:last-child{color:var(--accent)}
 :lang(zh-Hans) .more-intro h1{letter-spacing:0}
 .more-index{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #49565e}

@@ -10,13 +10,22 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <link rel="mask-icon" href="favicon.svg?v=1" color="#4dc7f2">
 <script>
+const isReload = performance.getEntriesByType("navigation")[0]?.type === "reload";
 if (location.protocol === "file:") {
-  const archiveUrl = new URL("https://grid-64.github.io/");
-  archiveUrl.hash = location.hash || "#archive";
-  location.replace(archiveUrl.href);
+  const siteUrl = new URL("https://grid-64.github.io/");
+  if (!isReload) siteUrl.hash = location.hash;
+  location.replace(siteUrl.href);
+} else if (isReload) {
+  const previousRestoration = history.scrollRestoration;
+  history.scrollRestoration = "manual";
+  if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+  window.addEventListener("pageshow", () => requestAnimationFrame(() => {
+    if (!location.hash) window.scrollTo({top:0, behavior:"instant"});
+    history.scrollRestoration = previousRestoration;
+  }), {once:true});
 }
 </script>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <link rel="stylesheet" href="collection-stories.css?v=5">
 <script defer src="language.js?v=31"></script>
 <script defer src="hero-gallery.js?v=3"></script>
