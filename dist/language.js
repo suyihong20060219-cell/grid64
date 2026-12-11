@@ -115,6 +115,7 @@ Object.assign(ZH, {
   Home: "首页",
   Archive: "收藏索引",
   More: "更多",
+  "Explore more": "探索更多",
   "In this section": "本页目录",
   Trackside: "赛道现场",
   "At the workbench": "制作手记",

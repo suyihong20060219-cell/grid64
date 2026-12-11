@@ -16,9 +16,9 @@ if (location.protocol === "file:") {
   location.replace(archiveUrl.href);
 }
 </script>
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <link rel="stylesheet" href="collection-stories.css?v=5">
-<script defer src="language.js?v=30"></script>
+<script defer src="language.js?v=31"></script>
 <script defer src="hero-gallery.js?v=3"></script>
 <script defer src="collection-stories.js?v=4"></script>
 <script defer src="records.js?v=5"></script>
@@ -85,6 +85,9 @@ if (location.protocol === "file:") {
 <div class="result-line"><p id="result-count" aria-live="polite"></p><p id="record-status"></p></div>
 <div id="cards"></div>
 <div class="empty" id="empty" hidden><p id="empty-message">No records match those filters.</p><button type="button" id="remove-related"></button></div>
+</div>
+<div class="archive-next">
+<a class="primary" href="#more"><span data-i18n="Explore more">Explore more</span> <span class="direction-icon" aria-hidden="true"></span></a>
 </div>
 </section>
 <div id="more" hidden>
